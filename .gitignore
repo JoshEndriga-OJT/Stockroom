@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.py[cod]
+*.sqlite3*
+.env
+.env.local
+.env.*.local
+.vercel/
+Stockroom.zip
+collected-static/
+.stockroom-tests/

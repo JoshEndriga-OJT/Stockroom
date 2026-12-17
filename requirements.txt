@@ -1,0 +1,6 @@
+Django==5.2.20
+asgiref==3.14.0
+sqlparse==0.6.1
+waitress==3.0.2
+tzdata==2026.6
+psycopg[binary]==3.3.10

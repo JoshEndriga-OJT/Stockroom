@@ -1,0 +1,1 @@
+<label>Warehouse<select name="warehouse"><option value="">All warehouses</option>{% for w in warehouses %}<option value="{{ w.pk }}" {% if request.GET.warehouse == w.pk|stringformat:'s' %}selected{% endif %}>{{ w.code }} · {{ w.name }}</option>{% endfor %}</select></label>
