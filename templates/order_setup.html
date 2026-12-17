@@ -1,0 +1,1 @@
+{% extends 'base.html' %}{% block content %}<p class="eyebrow"><a href="{% url 'orders' kind %}">{{ kind|title }} orders</a></p><h1>{{ title }}</h1>{% include '_order_setup.html' %}{% endblock %}

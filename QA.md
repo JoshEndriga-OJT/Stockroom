@@ -1,6 +1,6 @@
 # Verification report
 
-**Result: 16 passed** (15 Django tests and 1 live Chromium workflow). The test database was disposable and file-backed.
+**Result: 22 passed on each database engine** (20 Django tests and 2 live Chromium workflows, run on SQLite and PostgreSQL). Test databases were disposable. The first-run browser regression opens both order lists from the sidebar without a warehouse query parameter, adds master data via the guided setup, receives a partial PO, and ships a sales order without using demo fixtures.
 
 | Check | Result |
 | --- | --- |

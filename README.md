@@ -16,7 +16,7 @@ $py = '.\.venv\Scripts\python.exe'
 & $py manage.py runserver 127.0.0.1:8080
 ```
 
-Open <http://127.0.0.1:8080/> and sign in using the password you selected. Without demo data, first create company settings, warehouses, contacts and products. No preset password or automatic demo login is shipped. On macOS/Linux use `.venv/bin/python` instead of the Windows interpreter path. `.env.example` lists environment variables; export them or configure them in your service, rather than assuming Django loads `.env` automatically.
+Open <http://127.0.0.1:8080/> and sign in using the password you selected. Without demo data, sign in as Admin and open **Purchase orders** or **Sales orders**. The setup panel links to the missing warehouse, product, or supplier/customer forms. After saving each record, Stockroom takes you back to the order setup/form. Company settings are available separately under **Settings**. No preset password or automatic demo login is shipped. On macOS/Linux use `.venv/bin/python` instead of the Windows interpreter path. `.env.example` lists environment variables; export them or configure them in your service, rather than assuming Django loads `.env` automatically.
 
 The demo has two warehouses, three products, one supplier and customer, a partially received PO, and a backordered sales order. `DEMO-100` is deliberately empty and used in the walkthrough. The seed refuses to alter an existing nonempty operations database and can safely be rerun after a successful demo seed.
 

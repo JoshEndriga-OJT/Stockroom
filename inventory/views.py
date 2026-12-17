@@ -97,6 +97,17 @@ def stock_form(request, action, source_id=None):
     return page(request,'stock_form.html',title=ACTIONS[action],active='inventory',action=action,source=source,products=Product.objects.order_by('sku'),warehouses=Warehouse.objects.order_by('code'),values=values,error=error,key=request.POST.get('key') or str(uuid4()))
 
 
+def order_setup(user, kind, has_warehouse, has_contact, has_product):
+    contact = 'supplier' if kind == 'purchase' else 'customer'
+    requirements = [
+        (has_warehouse,'warehouses','warehouse','an administrator'),
+        (has_product,'products','product','purchasing or an administrator'),
+        (has_contact,contact+'s',contact,'an administrator'),
+    ]
+    return [(label, reverse('catalog_new',kwargs={'section':section})+'?order_setup='+kind if svc.can(user,forms.CATALOG[section][3]) else None, owner)
+            for present,section,label,owner in requirements if not present]
+
+
 @login_required
 def orders(request,kind):
     if kind not in svc.ORDER_ROLES: raise Http404
@@ -105,9 +116,13 @@ def orders(request,kind):
     if term:=request.GET.get('q'):
         rows=rows.filter(Q(number__icontains=term)|Q(contact_snapshot__icontains=term)|Q(lines__sku__icontains=term)).distinct()
     if status:=request.GET.get('status'): rows=rows.filter(status=status)
-    if request.GET.get('warehouse','').isascii() and request.GET['warehouse'].isdecimal(): rows=rows.filter(warehouse_id=int(request.GET['warehouse'][:18]))
+    warehouse = request.GET.get('warehouse','')
+    if warehouse.isascii() and warehouse.isdecimal() and len(warehouse)<=18:
+        rows=rows.filter(warehouse_id=int(warehouse))
     pager,qs=paginate(request,rows)
-    return page(request,'orders.html',title='Purchase orders' if kind=='purchase' else 'Sales orders',active=kind,kind=kind,pager=pager,query=qs,can_create=svc.can(request.user,svc.PURCHASE if kind=='purchase' else svc.SALES),warehouses=Warehouse.objects.order_by('code'),statuses=Order.objects.filter(kind=kind).order_by('status').values_list('status',flat=True).distinct())
+    can_create=svc.can(request.user,svc.PURCHASE if kind=='purchase' else svc.SALES)
+    setup=order_setup(request.user,kind,Warehouse.objects.filter(active=True).exists(),Contact.objects.filter(active=True,kind='supplier' if kind=='purchase' else 'customer').exists(),Product.objects.filter(active=True).exists()) if can_create else []
+    return page(request,'orders.html',title='Purchase orders' if kind=='purchase' else 'Sales orders',active=kind,kind=kind,pager=pager,query=qs,can_create=can_create,setup=setup,warehouses=Warehouse.objects.order_by('code'),statuses=Order.objects.filter(kind=kind).order_by('status').values_list('status',flat=True).distinct())
 
 
 @login_required
@@ -122,6 +137,9 @@ def order_form(request,kind=None,pk=None):
     warehouses=Warehouse.objects.filter(active=True).order_by('code')
     contacts=Contact.objects.filter(active=True,kind='supplier' if kind=='purchase' else 'customer').order_by('name')
     products=list(Product.objects.filter(active=True).order_by('sku'))
+    setup=order_setup(request.user,kind,warehouses.exists(),contacts.exists(),bool(products))
+    if setup and not order:
+        return render(request,'order_setup.html',context(request,title='New '+kind+' order',active=kind,kind=kind,setup=setup),status=422 if request.method=='POST' else 200)
     known={p.pk:p for p in products}
     if request.method=='POST':
         arrays=[request.POST.getlist(k) for k in ('product','quantity','price','discount')]
@@ -293,6 +311,10 @@ def form_save(section,form,user):
 def catalog_edit(request,section,pk=None):
     if section not in forms.CATALOG: raise Http404
     title,_,_,roles=forms.CATALOG[section]; svc.require(request.user,roles)
+    setup_kind=request.GET.get('order_setup')
+    setup_sections={'purchase':('warehouses','products','suppliers'),'sales':('warehouses','products','customers')}
+    if pk or section not in setup_sections.get(setup_kind,()) or not svc.can(request.user,svc.PURCHASE if setup_kind=='purchase' else svc.SALES):
+        setup_kind=None
     obj=get_object_or_404(catalog_queryset(section),pk=pk) if pk else svc.company() if section=='company' else None
     form=forms.model_form(section,request.POST if request.method=='POST' else None,instance=obj)
     if request.method=='POST':
@@ -302,11 +324,13 @@ def catalog_edit(request,section,pk=None):
                 if form.is_valid():
                     form_save(section,form,request.user)
                     messages.success(request,'Record saved.')
+                    if setup_kind:
+                        return redirect('order_new',kind=setup_kind)
                     return redirect('settings' if section=='company' else 'catalog',**({} if section=='company' else {'section':section}))
         except (ValidationError,IntegrityError) as exc:
             form.add_error(None,exc if isinstance(exc,ValidationError) else 'This conflicts with an existing record or a field constraint.')
     history=Order.objects.filter(contact=obj).order_by('-pk')[:30] if isinstance(obj,Contact) and obj.pk else []
-    return page(request,'record.html',title=title if section=='company' else ('Edit ' if obj else 'Add to ')+title.lower(),active='settings' if section=='company' else section,form=form,history=history,section=section)
+    return page(request,'record.html',title=title if section=='company' else ('Edit ' if obj else 'Add to ')+title.lower(),active='settings' if section=='company' else section,form=form,history=history,section=section,setup_kind=setup_kind)
 
 
 @login_required
