@@ -1,0 +1,18 @@
+services:
+  supportdesk:
+    build: .
+    ports:
+      - "8081:8000"
+    environment:
+      SUPPORTDESK_DEBUG: "0"
+      SUPPORTDESK_SECRET_KEY: "change-this-before-production"
+      SUPPORTDESK_HOSTS: "localhost,127.0.0.1"
+      SUPPORTDESK_DB: "/app/data/supportdesk.sqlite3"
+      SUPPORTDESK_EMAIL_NOTIFICATIONS: "0"
+    volumes:
+      - supportdesk_db:/app/data
+      - supportdesk_media:/app/media
+
+volumes:
+  supportdesk_db:
+  supportdesk_media:

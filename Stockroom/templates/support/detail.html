@@ -1,0 +1,8 @@
+{% extends 'base.html' %}
+{% block content %}
+<p class="eyebrow"><a href="{% url 'support:queue' %}">{% if support_staff %}Ticket queue{% else %}My tickets{% endif %}</a> / {{ ticket.reference }}</p><div class="heading"><div><h1>{{ ticket.subject }}</h1><p><span class="badge {{ ticket.status }}">{{ ticket.get_status_display }}</span>{% if support_staff %} · {{ ticket.customer.username }}{% endif %}</p></div>{% if support_staff and ticket.status == 'ongoing' %}<form method="post" action="{% url 'support:done' ticket.pk %}" data-confirm="Mark this ticket Done? It cannot be reopened or edited.">{% csrf_token %}<button>Mark Done</button></form>{% endif %}</div>
+{% include '_error.html' %}
+{% if ticket.status == 'done' %}<p class="notice">This ticket is Done. The conversation is read-only.</p>{% elif ticket.status == 'pending' %}<p class="muted">Waiting for the first public reply from support.</p>{% endif %}
+<section class="panel" aria-label="Conversation"><div class="panel-head"><h2>Conversation</h2></div>{% for entry in thread %}<article class="inset" style="border-top:1px solid var(--line);overflow-wrap:anywhere"><strong>{% if support_staff or entry.author_id == ticket.customer_id %}{{ entry.author.username }}{% else %}Support team{% endif %}</strong> {% if entry.internal %}<span class="badge pending">Private note</span>{% endif %}<small>{{ entry.created_at|date:'Y-m-d H:i' }} UTC</small><p>{{ entry.body|linebreaksbr }}</p></article>{% empty %}<p class="inset muted">No messages yet.</p>{% endfor %}</section>
+{% if ticket.status != 'done' %}<form method="post" action="{% url 'support:reply' ticket.pk %}" class="panel stack narrow inset">{% csrf_token %}{{ form.as_p }}<div><button>Send reply</button></div></form>{% endif %}
+{% endblock %}

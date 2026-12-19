@@ -1,0 +1,13 @@
+services:
+  parcel-rush:
+    build: .
+    ports:
+      - "127.0.0.1:4300:4300"
+    environment:
+      NODE_ENV: ${NODE_ENV:-development}
+      PARCEL_ORIGIN: ${PARCEL_ORIGIN:-}
+    volumes:
+      - parcel-data:/app/data
+    init: true
+volumes:
+  parcel-data:

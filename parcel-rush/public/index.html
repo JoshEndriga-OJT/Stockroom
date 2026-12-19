@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0d131b">
+  <title>Fulfillment Flow — Factory Floor</title>
+  <link rel="stylesheet" href="/factory.css">
+  <script type="module" src="/factory.mjs"></script>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark">FF</span><div>FULFILLMENT FLOW<small>WAREHOUSE AUTOMATION / FACTORY FLOOR</small></div></div>
+      <div class="metrics" aria-label="Factory metrics">
+        <div class="metric"><small>Cash</small><strong id="money" class="money">₱4,200</strong></div>
+        <div class="metric"><small>Orders shipped</small><strong id="completed">0</strong></div>
+        <div class="metric"><small>Throughput</small><strong id="throughput">0.0 / min</strong></div>
+        <div class="metric"><small id="day">DAY 01</small><strong id="speed-stat">1×</strong></div>
+      </div>
+      <div class="top-actions"><button id="guide" type="button">How to play</button><button id="speed-up" type="button" title="Change simulation speed">Speed <span id="speed">1×</span></button><button id="pause" type="button">Pause</button></div>
+    </header>
+    <div class="app-body">
+      <aside class="sidebar" aria-label="Build menu">
+        <p class="section-title">Build menu</p>
+        <div id="tools" class="tool-list"></div>
+        <hr>
+        <p class="section-title">Controls</p>
+        <div class="control-list"><div><span class="key">R</span> Rotate selected machine</div><div><span class="key">X</span> Demolish mode</div><div><span class="key">Space</span> Pause / resume</div><div>Click a tile to build or inspect</div></div>
+        <hr><button id="new-order" type="button">＋ Accept test order</button><br><br><button id="reset" type="button">Reset factory save</button>
+      </aside>
+      <main class="floor">
+        <div class="floor-head"><div><p class="eyebrow">WAREHOUSE 01 / NORTH DOCK</p><h1>Factory floor</h1><p>Lay out a clean line from storage to shipping.</p></div><div class="floor-status"><span id="status-dot" class="dot"></span><span id="status">LIVE</span></div></div>
+        <section id="coach" class="coach" aria-live="polite"><div class="coach-icon">1</div><div><strong id="coach-title">Start your first production line</strong><p id="coach-copy">Choose Conveyor belt, then click the two glowing tiles to connect the picker to the packer.</p></div><button id="coach-action" type="button">Got it</button></section>
+        <section class="factory-shell" aria-label="Top-down factory grid"><div id="grid" class="factory-canvas"></div><div class="grid-legend"><span class="legend-item"><i class="legend-dot" style="background:#8b5c3c"></i>Storage</span><span class="legend-item"><i class="legend-dot" style="background:#436b70"></i>Automation</span><span class="legend-item"><i class="legend-dot" style="background:#34444a"></i>Conveyor</span><span class="legend-item"><i class="legend-dot" style="background:#9a5a40"></i>Shipping</span></div><div class="floor-foot"><span>14 × 10 construction grid</span><span>Connected machines show live utilization</span></div></section>
+      </main>
+      <aside class="inspector" aria-label="Factory inspector">
+        <section class="panel"><h2>Incoming orders</h2><div id="orders"></div></section>
+        <section class="panel"><h2>Machine inspector</h2><div id="inspector"><p class="empty">Select a machine on the floor to inspect it.</p></div></section>
+        <section class="panel"><h2>Shift objective</h2><p>Build a connected line and ship 10 orders.</p><div class="progress"><i style="width:0%"></i></div><p class="empty">Tip: start with conveyors between the picker, packer, and dock.</p></section>
+      </aside>
+    </div>
+  </div>
+  <div class="toast" role="status" aria-live="polite"></div>
+  <dialog id="welcome" class="welcome" aria-labelledby="welcome-title"><div class="welcome-mark">FF</div><p class="eyebrow">WAREHOUSE AUTOMATION / DAY 01</p><h2 id="welcome-title">Build your first fulfillment line</h2><p>You are the new floor manager. Turn this empty bay into a working factory: move inventory from storage, through automation, and out to a shipping dock.</p><div class="welcome-steps"><div><b>01</b><strong>Build</strong><span>Place machines on the grid.</span></div><div><b>02</b><strong>Connect</strong><span>Use conveyors to link stations.</span></div><div><b>03</b><strong>Ship</strong><span>Accept orders and earn cash.</span></div></div><button id="start-guide" class="start-button" type="button">Start building <span>→</span></button></dialog>
+</body>
+</html>

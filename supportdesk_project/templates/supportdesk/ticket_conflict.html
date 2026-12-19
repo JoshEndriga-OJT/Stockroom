@@ -1,0 +1,1 @@
+{% extends 'supportdesk/base.html' %}{% block content %}<section class="panel form-panel"><h1>Ticket not changed</h1><p>{{ reason }}</p><a class="button" href="{% url 'supportdesk:ticket_detail' ticket.pk %}">Back to ticket</a></section>{% endblock %}

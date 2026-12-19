@@ -1,0 +1,2 @@
+{% extends 'base.html' %}
+{% block content %}<p class="eyebrow"><a href="{% url 'support:queue' %}">My tickets</a></p><h1>Submit a ticket</h1><p class="muted">Your ticket starts as Pending. Check My tickets for replies.</p><form method="post" class="panel stack narrow inset">{% csrf_token %}{{ form.as_p }}<div class="actions"><button>Submit ticket</button><a href="{% url 'support:queue' %}">Cancel</a></div></form>{% endblock %}
